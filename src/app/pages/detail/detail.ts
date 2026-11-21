@@ -1,7 +1,6 @@
 import { Component, signal, inject } from '@angular/core';
 import { Drink } from '../../models/drink';
-import { ActivatedRoute } from '@angular/router';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FALLBACK_DRINKS } from '../../data/fallback-drinks';
 import { DrinkService } from '../../services/drink';
 
@@ -30,38 +29,41 @@ export class Detail {
       const id = params['id'];
       console.log('ID del drink:', id);
 
-      const localDrink = FALLBACK_DRINKS.find((drink) => drink.idDrink === id);
-      if (localDrink) {
-        this.drink.set(localDrink);
-        this.ingredients.set(localDrink.ingredients ?? []);
-        return;
-      }
+      this.drinkService.getDrinks().subscribe({
+        next: (drinks) => {
+          const selectedDrink = drinks.find(
+            (drink) => drink.idDrink === id
+          );
 
-      this.drinkService.getDrinkById(id).subscribe(
-        (resultado) => {
-          const bebida = resultado.drinks[0];
-          bebida.price = this.drinkService.getPrice(bebida.idDrink);
-          this.drink.set(bebida);
+          if (selectedDrink) {
+            this.setDrink(selectedDrink);
+          } else {
+            const localDrink = FALLBACK_DRINKS.find(
+              (drink) => drink.idDrink === id
+            );
 
-          const ingredientList: { name: string; image: string }[] = [];
-
-          for (let i = 1; i <= 15; i++) {
-            const nombre = bebida[`strIngredient${i}`];
-            if (nombre) {
-              ingredientList.push({
-                name: nombre,
-                image: `https://www.thecocktaildb.com/images/ingredients/${nombre}.png`,
-              });
-            }
+            this.setDrink(localDrink);
           }
-          this.ingredients.set(ingredientList);
+          },
+          error: (error: unknown) => {
+          console.error('Error getting drink:', error);
 
-          console.log('Bebida:', this.drink());
+          const localDrink = FALLBACK_DRINKS.find(
+            (drink) => drink.idDrink === id
+          );
+
+          this.setDrink(localDrink);
         },
-        (error) => {
-          console.error('Error en la peticion', error);
-        },
-      );
+      });
     });
   }
+
+  private setDrink(drink: Drink | undefined): void {
+    this.drink.set(drink ?? null);
+    this.ingredients.set(drink?.ingredients ?? []);
+
+    console.log('Selected drink:', drink);
+  }
 }
+
+

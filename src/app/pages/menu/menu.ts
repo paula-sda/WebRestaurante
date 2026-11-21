@@ -1,5 +1,5 @@
 import { Component, signal, computed, inject } from '@angular/core';
-import { firstValueFrom, forkJoin, timeout } from 'rxjs';
+import { firstValueFrom, timeout } from 'rxjs';
 
 import { DrinkCard } from '../../components/drink-card/drink-card';
 import { FALLBACK_DRINKS } from '../../data/fallback-drinks';
@@ -36,41 +36,14 @@ export class Menu {
     this.getDrinks();
   }
 
-  private mapDrinks(drinks: Drink[], alcoholic: boolean): Drink[] {
-    return drinks.map((drink) => ({
-      ...drink,
-      strAlcoholic: alcoholic ? 'Alcoholic' : 'Non-Alcoholic',
-      price: this.drinkService.getPrice(drink.idDrink),
-    }));
-  }
-
-  //consultado con chatgpt porque la API no devuelve todas las bebidas y tengo que sumar las alcoholicas y no alcoholicas
-  //consaltado con chatgpt porque la api no contine el precio
   async getDrinks() {
     console.log('Obteniendo drinks...');
     this.loading.set(true);
     this.error.set('');
     try {
-      const { alcoholicDrinks, nonAlcoholicDrinks } = await firstValueFrom(
-        forkJoin({
-          alcoholicDrinks: this.drinkService.getDrinks().pipe(timeout({ first: 10000 })),
-          nonAlcoholicDrinks: this.drinkService
-            .getNonAlcoholicDrinks()
-            .pipe(timeout({ first: 10000 })),
-        }),
+      const drinks = await firstValueFrom(
+        this.drinkService.getDrinks().pipe(timeout({first:10000})), 
       );
-      console.log('Alcoholic drinks:', alcoholicDrinks);
-      console.log('Non-Alcoholic drinks:', nonAlcoholicDrinks);
-
-      const drinks: Drink[] = [
-        ...this.mapDrinks(alcoholicDrinks.drinks, true),
-        ...this.mapDrinks(nonAlcoholicDrinks.drinks, false),
-      ];
-
-      if (drinks.length === 0) {
-        this.drinks.set([]);
-        return;
-      }
 
       this.drinks.set(drinks);
       console.log('Todas las bebidas:', this.drinks().length);
