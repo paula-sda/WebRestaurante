@@ -29,41 +29,20 @@ export class Detail {
       const id = params['id'];
       console.log('ID del drink:', id);
 
-      this.drinkService.getDrinks().subscribe({
-        next: (drinks) => {
-          const selectedDrink = drinks.find(
-            (drink) => drink.idDrink === id
-          );
+      this.drinkService.getDrinkById(id).subscribe({
+        next: (drink) => {
+          this.drink.set(drink);
+          this.ingredients.set(drink.ingredients ?? []);
 
-          if (selectedDrink) {
-            this.setDrink(selectedDrink);
-          } else {
-            const localDrink = FALLBACK_DRINKS.find(
-              (drink) => drink.idDrink === id
-            );
+          console.log('Selected drink:', drink);
+        },
 
-            this.setDrink(localDrink);
-          }
-          },
-          error: (error: unknown) => {
+        error: (error: unknown) => {
           console.error('Error getting drink:', error);
-
-          const localDrink = FALLBACK_DRINKS.find(
-            (drink) => drink.idDrink === id
-          );
-
-          this.setDrink(localDrink);
+          this.drink.set(null);
+          this.ingredients.set([]);
         },
       });
     });
   }
-
-  private setDrink(drink: Drink | undefined): void {
-    this.drink.set(drink ?? null);
-    this.ingredients.set(drink?.ingredients ?? []);
-
-    console.log('Selected drink:', drink);
-  }
 }
-
-

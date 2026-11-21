@@ -13,5 +13,8 @@ export class DrinkService {
   getDrinks(): Observable<Drink[]> {
     return this.http.get<Drink[]>(this.apiUrl);
   }
+  getDrinkById(id: string): Observable<Drink> {
+    return this.http.get<Drink>(`${this.apiUrl}/${id}`);
+  }
 
 }
