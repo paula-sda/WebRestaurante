@@ -100,18 +100,11 @@ export class Reservations {
 
     this.sent = true;
     try {
-      await this.emailService.sendReservationConfirmation({
-        email: data.email,
-        nombre: data.name,
-        fecha: data.date,
-        hora: data.hour,
-        personas: Number(data.persons),
-        telefono: data.phone,
-      });
+      await this.emailService.sendReservationConfirmation(data);
       this.confirmed = true;
     } catch (error) {
-      console.error('No se pudo enviar el correo de confirmación:', error);
-      this.error = 'No se pudo enviar el correo de confirmación. Inténtalo de nuevo más tarde.';
+      console.error('No se pudo enviar la solicitud de la reserva:', error);
+      this.error = 'No se pudo enviar la solicitud de la reserva. Inténtalo de nuevo más tarde.';
     } finally {
       this.sent = false;
     }

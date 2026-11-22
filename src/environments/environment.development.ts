@@ -1,8 +1,3 @@
 export const environment = {
-    emailjs: {
-        serviceId: 'webBAR',
-        templateId: 'template_webBar',
-        publicKey: '9S-Un46dBjDixmxY6',
-    },
-
+    apiUrl: 'http://localhost:3000/api'
 };
