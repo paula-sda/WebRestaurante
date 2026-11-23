@@ -1,13 +1,14 @@
 
 @if (modalService.isOpen()) {
     <div class="modal-backdrop" (click)="close()">
-
-        <section class="login-modal"
+        <section
+            class="login-modal"
             role="dialog"
             aria-modal="true"
             aria-labelledby="login-title"
             (click)="$event.stopPropagation()">
 
+            <!-- Botón para cerrar la ventana -->
             <button
                 type="button"
                 class="close-button"
@@ -16,46 +17,122 @@
                 &times;
             </button>
 
+            <!-- Cabecera del formulario -->
             <div class="modal-heading">
                 <span class="eyebrow">ROUGE DE MINUIT</span>
                 <h2 id="login-title">Accede a tu mesa</h2>
                 <p>
-                    Introduce los datos de tu reserva para
-                    comenzar a realizar tu pedido.
+                    Introduce los datos de tu reserva para comenzar
+                    a realizar tu pedido.
                 </p>
             </div>
 
-            <form>
+            <!-- Formulario de inicio de sesión -->
+            <form (ngSubmit)="submitLogin()" novalidate>
+
+                <!-- Campo de correo electrónico -->
                 <div class="form-group">
                     <label for="email">Correo electrónico</label>
+
                     <input
                         id="email"
+                        name="email"
                         type="email"
-                        placeholder="tu@email.com">
+                        placeholder="tu@email.com"
+                        [(ngModel)]="loginForm.email"
+                        autocomplete="email"
+                        required>
+
+                    <!-- Error de formato del correo -->
+                    @if ((submitted || loginForm.email.length > 0) && emailError) {
+                        <p class="field-error">
+                            {{ emailError }}
+                        </p>
+                    }
                 </div>
 
+                <!-- Campo del código de reserva -->
                 <div class="form-group">
                     <label for="code">Código de reserva</label>
-                    <input
-                        id="code"
-                        type="text"
-                        placeholder="RDM-XXXXXX">
+
+                    <div class="reservation-code-input">
+                        <!-- Prefijo fijo del código -->
+                        <span>RDM-</span>
+
+                        <!-- El usuario solo introduce los seis caracteres -->
+                        <input
+                            id="code"
+                            name="reservationCodeSuffix"
+                            type="text"
+                            placeholder="XXXXXX"
+                            [ngModel]="reservationCodeSuffix"
+                            (ngModelChange)="onCodeChange($event)"
+                            maxlength="6"
+                            autocomplete="off"
+                            required>
+                    </div>
+
+                    <!-- Error del código de reserva -->
+                    @if ((submitted || reservationCodeSuffix.length > 0) && codeError) {
+                        <p class="field-error">
+                            {{ codeError }}
+                        </p>
+                    }
                 </div>
 
+                <!-- Campo del número de mesa -->
                 <div class="form-group">
                     <label for="table">Número de mesa</label>
+
                     <input
                         id="table"
+                        name="tableNumber"
                         type="number"
                         min="1"
-                        placeholder="Ej. 4">
+                        max="10"
+                        step="1"
+                        placeholder="Ej. 4"
+                        [(ngModel)]="loginForm.tableNumber"
+                        required>
+
+                    <!-- Error del número de mesa -->
+                    @if (submitted && tableError) {
+                        <p class="field-error">
+                            {{ tableError }}
+                        </p>
+                    }
                 </div>
 
-                <button type="button" class="submit-button" disabled>
-                    INICIAR SESIÓN
+                <!-- Mensaje de error al comprobar la reserva -->
+                @if (errorMessage) {
+                    <p class="form-error" role="alert">
+                        {{ errorMessage }}
+                    </p>
+                }
+
+                <!-- Mensaje de acceso correcto -->
+                @if (successMessage) {
+                    <p class="form-success" role="status">
+                        {{ successMessage }}
+                    </p>
+                }
+
+                <!-- Botón para enviar el formulario -->
+                <button
+                    type="submit"
+                    class="submit-button"
+                    [disabled]="isLoading">
+
+                    @if (isLoading) {
+                        COMPROBANDO...
+                    } @else {
+                        ACCEDER A MI MESA
+                    }
                 </button>
+
             </form>
 
+            <!-- Enlace para los clientes que todavía no tienen reserva -->
             <p class="modal-footer">
                 ¿Todavía no tienes reserva?
                 <a routerLink="/reservas" (click)="close()">

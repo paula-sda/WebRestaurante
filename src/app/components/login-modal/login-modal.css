@@ -136,6 +136,54 @@
     text-decoration: underline;
 }
 
+
+.form-error {
+    color: #e58b80;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    line-height: 1.5;
+    margin: 10px 0;
+    text-align: center;
+}
+
+.form-success {
+    color: #a8c99b;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    line-height: 1.5;
+    margin: 10px 0;
+    text-align: center;
+}
+
+.submit-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+.field-error {
+    color: #c0392b;
+    font-size: 0.8rem;
+    margin: 6px 0 0;
+}
+
+.reservation-code-input {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.reservation-code-input span {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.reservation-code-input input {
+    flex: 1;
+    min-width: 0;
+}
+
+
 @media (max-width: 480px) {
     .login-modal {
         padding: 40px 24px 30px;
