@@ -1,5 +1,5 @@
 
-import { Component, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, ChangeDetectorRef,signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { LoginModalService } from '../../services/login-modal';
@@ -31,10 +31,10 @@ export class LoginModal {
     reservationCodeSuffix = '';
 
     // Mensajes de respuesta y estado del formulario
-    errorMessage = '';
-    successMessage = '';
-    isLoading = false;
-    submitted = false;
+    errorMessage = signal('');
+    successMessage = signal('');
+    isLoading = signal(false);
+    submitted = signal(false);
 
     // Cierra la ventana de inicio de sesión
     close(): void {
@@ -91,9 +91,9 @@ export class LoginModal {
     // Envía los datos al backend para comprobar la reserva
     
 async submitLogin(): Promise<void> {
-    this.submitted = true;
-    this.errorMessage = '';
-    this.successMessage = '';
+    this.submitted.set(true);
+    this.errorMessage.set('');
+    this.successMessage.set('');
 
     // Comprueba los campos antes de enviar la petición
     if (this.emailError || this.codeError || this.tableError) {
@@ -101,7 +101,7 @@ async submitLogin(): Promise<void> {
         return;
     }
 
-    this.isLoading = true;
+    this.isLoading.set(true);
     this.loginForm.reservationCode = `RDM-${this.reservationCodeSuffix}`;
 
     // Actualiza la vista para mostrar el estado de comprobación
@@ -109,19 +109,24 @@ async submitLogin(): Promise<void> {
 
     try {
         const response = await this.loginService.login(this.loginForm);
+        this.modalService.isLoggedIn.set(true); 
 
-        this.successMessage = '¡Acceso correcto! Bienvenido a tu mesa.';
+        this.successMessage.set('¡Acceso correcto! Bienvenido a tu mesa.');
 
         console.log('Cliente identificado:', response.customer);
+        
+        this.close();
+        await this.router.navigate(['/menu']);
 
     } catch (error) {
         console.error('Error al iniciar sesión:', error);
 
-        this.errorMessage =
-            'No se ha encontrado una reserva confirmada para hoy con esos datos.';
+        this.errorMessage.set(
+            'No se ha encontrado una reserva confirmada para hoy con esos datos.'
+        );
 
     } finally {
-        this.isLoading = false;
+        this.isLoading.set(false);
 
         // Fuerza la actualización de la vista al terminar la petición
         this.cdr.markForCheck();

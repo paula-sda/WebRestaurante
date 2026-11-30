@@ -6,6 +6,46 @@
         [routerLinkActiveOptions]="{exact:true}">Home</a>
         <a routerLink="/menu" routerLinkActive="active">Menu</a>
         <a routerLink="/reservas" routerLinkActive="active">Reservas</a>
-        <button type="button" class="login-link" (click)="openLogin()">Iniciar sesión</button>
-  </nav>
+       @if (loginModal.isLoggedIn()) {
+        <a routerLink="/pedido" routerLinkActive="active">
+            Pedido
+        </a>
+
+        <button
+            type="button"
+            class="login-link"
+            (click)="showLogoutConfirmation.set(true)"
+        >
+            Cerrar sesión
+        </button>
+        } @else {
+        <button
+            type="button"
+            class="login-link"
+            (click)="openLogin()"
+        >
+            Iniciar sesión
+        </button>
+        }
+    </nav>
 </header>
+
+@if (showLogoutConfirmation()) {
+  <div class="logout-overlay" (click)="cancelLogout()">
+    <div class="logout-modal" (click)="$event.stopPropagation()">
+      <h2>¿Cerrar sesión?</h2>
+      <p>¿Estás seguro de que quieres cerrar sesión?</p>
+
+      <div class="logout-actions">
+        <button type="button" class="cancel-button" (click)="cancelLogout()">
+          Cancelar
+        </button>
+
+        <button type="button" class="confirm-button" (click)="confirmLogout()">
+          Cerrar sesión
+        </button>
+      </div>
+    </div>
+  </div>
+}
+

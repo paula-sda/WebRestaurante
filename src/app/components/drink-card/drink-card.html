@@ -5,12 +5,42 @@
     (error)="drink().local && usePlaceholderImage($event)"
   >
   <div class="drink-info">
-    <h3>{{drink().strDrink}}</h3>
-    <p>Precio: {{drink().price}} €</p>
-    @if (drink().strAlcoholic === 'Alcoholic') {
-      <p>Con alcohol</p>
-    } @else {
-      <p>Sin alcohol</p>
-    }
+    <div class="drink-description">
+
+      <h3>{{drink().strDrink}}</h3>
+      <p>Precio: {{drink().price}} €</p>
+
+      @if (drink().strAlcoholic === 'Alcoholic') {
+        <p>Con alcohol</p>
+      } @else {
+        <p>Sin alcohol</p>
+      }
+    </div>
+
+
+      @if (loginModal.isLoggedIn()) {
+        <div class="order-controls" (click)="$event.stopPropagation()">
+          <label [for]="'quantity-' + drink().idDrink">Cantidad</label>
+
+          <input
+            [id]="'quantity-' + drink().idDrink"
+            type="number"
+            min="1"
+            step="1"
+            [value]="quantity()"
+            (input)="quantity.set(+$any($event.target).value)"
+          >
+
+          <button
+            type="button"
+            (click)="addToOrder($event)"
+            [disabled]="quantity() < 1"
+          >
+            Añadir al pedido
+          </button>
+        </div>
+      }
+
   </div>
+
 </div>

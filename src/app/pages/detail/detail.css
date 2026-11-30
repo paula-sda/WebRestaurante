@@ -110,6 +110,67 @@
   overflow-wrap: anywhere;
 }
 
+
+/* Order controls */
+.detail-order {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  margin: 30px 0;
+  padding: 20px;
+  background-color: #f8f6f4;
+  border: 1px solid #e8e2de;
+  border-radius: 12px;
+}
+
+.detail-order label {
+  display: block;
+  margin-bottom: 8px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #625b57;
+}
+
+.detail-order input {
+  width: 75px;
+  height: 43px;
+  box-sizing: border-box;
+  padding: 10px;
+  background: white;
+  border: 1px solid #d6d0cc;
+  border-radius: 6px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 14px;
+  text-align: center;
+}
+
+.detail-order button {
+  min-height: 43px;
+  padding: 0 24px;
+  background-color: #171414;
+  color: white;
+  border: 1px solid #171414;
+  border-radius: 6px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.detail-order button:hover {
+  background-color: #7d2424;
+  border-color: #7d2424;
+}
+
+.detail-order button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
 /*le he preguntado a la IA para que me ayudara con las medidas y como ajustar el diseño sin tenr que hacer pruebas de loq ue mejor funcionaba todo el rato.
 Tambien he ido adaptando los valores proporcionados por la IA por los que me he comprobado que cuadraban mas
 */
@@ -169,5 +230,19 @@ Tambien he ido adaptando los valores proporcionados por la IA por los que me he 
 
   .detail-info h1 {
     font-size: clamp(2rem, 8vw, 2.75rem);
+  }
+  .detail-order {
+    gap: 10px;
+    padding: 14px;
+    flex-wrap: wrap;
+  }
+
+  .detail-order input {
+    width: 65px;
+  }
+
+  .detail-order button {
+    flex: 1;
+    padding: 0 12px;
   }
 }

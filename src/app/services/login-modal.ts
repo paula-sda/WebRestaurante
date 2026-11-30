@@ -6,6 +6,7 @@ import {Injectable, signal} from '@angular/core';
 
 export class LoginModalService {
     isOpen = signal(false);
+    isLoggedIn = signal(false);
     open() {
         this.isOpen.set(true);
     }

@@ -42,6 +42,31 @@
           <p>{{ bebida.price }} €</p>
         </div>
 
+        @if (loginModal.isLoggedIn()) {
+          <div class="detail-order">
+            <div class="quantity-field">
+              <label for="detail-quantity">Cantidad</label>
+
+              <input
+                id="detail-quantity"
+                type="number"
+                min="1"
+                step="1"
+                [value]="quantity()"
+                (input)="quantity.set(+$any($event.target).value)"
+              >
+            </div>
+
+            <button
+              type="button"
+              (click)="addToOrder($event)"
+              [disabled]="quantity() < 1"
+            >
+              Añadir al pedido
+            </button>
+          </div>
+        }
+
         <button routerLink="/menu">Volver al menu</button>
       </div>
     </div>

@@ -3,6 +3,8 @@ import { Drink } from '../../models/drink';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FALLBACK_DRINKS } from '../../data/fallback-drinks';
 import { DrinkService } from '../../services/drink';
+import { OrderService } from '../../services/order';
+import { LoginModalService } from '../../services/login-modal';
 
 @Component({
   selector: 'app-detail',
@@ -12,6 +14,10 @@ import { DrinkService } from '../../services/drink';
 })
 export class Detail {
   private drinkService = inject(DrinkService);
+  loginModal = inject(LoginModalService);
+  private orderService = inject(OrderService);
+
+quantity = signal(1);
   private Activatedroute = inject(ActivatedRoute);
 
   drink = signal<Drink | null>(null);
@@ -23,6 +29,20 @@ export class Detail {
       image.src = '/images/img2.jpg';
     }
   }
+
+  addToOrder(event: Event): void {
+    event.stopPropagation();
+
+    const bebida = this.drink();
+
+    if (!bebida || this.quantity() < 1) {
+      return;
+    }
+
+    this.orderService.addDrink(bebida, this.quantity());
+    this.quantity.set(1);
+  }
+  
 
   constructor() {
     this.Activatedroute.params.subscribe((params) => {

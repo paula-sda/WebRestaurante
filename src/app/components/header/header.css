@@ -76,6 +76,71 @@ nav .login-link:hover {
     }
 }
 
+.logout-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10000;
+  padding: 20px;
+}
+
+.logout-modal {
+  width: 100%;
+  max-width: 380px;
+  padding: 30px;
+  background: white;
+  border-radius: 12px;
+  text-align: center;
+  color: #171414;
+}
+
+.logout-modal h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px;
+  margin: 0 0 12px;
+}
+
+.logout-modal p {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 13px;
+  margin-bottom: 25px;
+}
+
+.logout-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.logout-actions button {
+  padding: 11px 16px;
+  border-radius: 6px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.cancel-button {
+  background: white;
+  border: 1px solid #171414;
+  color: #171414;
+}
+
+.confirm-button {
+  background: #171414;
+  border: 1px solid #171414;
+  color: white;
+}
+
+.confirm-button:hover {
+  background: #7d2424;
+  border-color: #7d2424;
+}
+
+
 /* Movil */
 @media (max-width: 600px) {
     header {
@@ -109,10 +174,14 @@ nav .login-link:hover {
         gap: 10px;
     }
 
-  
-
     nav .login-link {
         padding: 6px 8px;
         font-size: 9px;
     }
+}
+
+@media (max-width: 600px) {
+  .logout-actions {
+    flex-direction: column;
+  }
 }
