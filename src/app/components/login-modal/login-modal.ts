@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { LoginModalService } from '../../services/login-modal';
 import { LoginService } from '../../services/login';
 import { LoginForm } from '../../models/login';
+import { OrderService } from '../../services/order';
 
 @Component({
     selector: 'app-login-modal',
@@ -17,6 +18,7 @@ export class LoginModal {
     private loginService = inject(LoginService);
     private router = inject(Router);
     private cdr = inject(ChangeDetectorRef);
+    private orderService = inject(OrderService);
     
 
     // Datos del formulario de inicio de sesión
@@ -109,7 +111,18 @@ async submitLogin(): Promise<void> {
 
     try {
         const response = await this.loginService.login(this.loginForm);
+        
+        // Guardar los datos del cliente para gestionar sus pedidos
+        this.modalService.customer.set({
+            email: response.customer.email,
+            reservationCode: response.customer.reservationCode,
+            tableNumber: response.customer.tableNumber
+        });
+
         this.modalService.isLoggedIn.set(true); 
+
+        // Recuperar el pedido abierto del cliente
+        await this.orderService.loadActiveOrder();
 
         this.successMessage.set('¡Acceso correcto! Bienvenido a tu mesa.');
 

@@ -1,5 +1,5 @@
 import { Component, signal, computed, inject } from '@angular/core';
-import { firstValueFrom, timeout } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 
 import { DrinkCard } from '../../components/drink-card/drink-card';
 import { FALLBACK_DRINKS } from '../../data/fallback-drinks';
@@ -41,9 +41,7 @@ export class Menu {
     this.loading.set(true);
     this.error.set('');
     try {
-      const drinks = await firstValueFrom(
-        this.drinkService.getDrinks().pipe(timeout({first:10000})), 
-      );
+      const drinks = await firstValueFrom(this.drinkService.getDrinks());
 
       this.drinks.set(drinks);
       console.log('Todas las bebidas:', this.drinks().length);

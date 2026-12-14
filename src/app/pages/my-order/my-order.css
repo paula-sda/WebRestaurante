@@ -1,0 +1,398 @@
+:host {
+    display: flex;
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+}
+
+.my-order {
+    position: relative;
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    box-sizing: border-box;
+    padding: clamp(32px, 7vh, 72px) clamp(12px, 4vw, 32px);
+
+    display: grid;
+    place-items: center;
+
+    background-image:
+        linear-gradient(
+            rgba(0, 0, 0, 0.38),
+            rgba(0, 0, 0, 0.38)
+        ),
+        url('/images/img3.jpg');
+
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-attachment: scroll;
+}
+
+
+.page-heading {
+    position: absolute;
+    top: clamp(24px, 5vh, 48px);
+    left: 12px;
+    right: 12px;
+    text-align: center;
+    color: white;
+}
+
+.page-heading span {
+    font-size: 10px;
+    letter-spacing: 4px;
+    font-weight: 400;
+}
+
+.page-heading h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(32px, 5vw, 42px);
+    font-weight: 400;
+    margin: 10px 0 0;
+}
+
+
+.ticket {
+    grid-area: 1 / 1;
+    width: 100%;
+    max-width: min(100%, 470px);
+    box-sizing: border-box;
+    margin: 0 auto;
+    position: relative;
+
+    padding: clamp(24px, 6vw, 38px) clamp(18px, 7vw, 35px);
+
+    background: rgba(255, 254, 250, 0.97);
+    color: #252525;
+
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.25);
+    border-radius: 2px;
+}
+
+.ticket-header {
+    text-align: center;
+    padding-bottom: 25px;
+}
+
+.ticket-header h2 {
+    font-family: Georgia, serif;
+    font-size: 23px;
+    font-weight: 400;
+    letter-spacing: 2px;
+    margin: 0 0 8px;
+}
+
+.ticket-header span {
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: #777;
+}
+
+.ticket-details {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 22px 0;
+}
+
+.ticket-details div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.ticket-details span {
+    font-size: 9px;
+    letter-spacing: 1.3px;
+    color: #888;
+}
+
+.ticket-details strong {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+
+.ticket-divider {
+    border-top: 1px dashed #c9c4ba;
+    margin: 10px 0 22px;
+}
+
+
+.items-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(66px, 95px) minmax(54px, 80px);
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: #888;
+}
+
+.items-heading span:nth-child(2) {
+    text-align: center;
+}
+
+.items-heading span:nth-child(3) {
+    text-align: right;
+}
+
+.ticket-items {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.ticket-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(66px, 95px) minmax(54px, 80px);
+    align-items: center;
+    gap: 8px;
+}
+
+.item-name {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.item-name strong {
+    font-family: Georgia, serif;
+    font-size: 14px;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+}
+
+.item-name span {
+    font-size: 10px;
+    color: #888;
+}
+
+
+.remove-button {
+    align-self: flex-start;
+    padding: 0;
+    margin-top: 3px;
+
+    border: none;
+    background: none;
+
+    color: #999;
+    font-size: 10px;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.remove-button:hover {
+    color: #a13e3e;
+}
+
+.quantity-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+}
+
+.quantity-controls button {
+    width: 23px;
+    height: 23px;
+
+    border: 1px solid #d5d0c7;
+    background: transparent;
+    color: #333;
+
+    cursor: pointer;
+    font-size: 15px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    transition: background 0.2s, color 0.2s;
+}
+
+.quantity-controls button:hover:not(:disabled) {
+    background: #252525;
+    color: white;
+}
+
+.quantity-controls button:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.item-quantity {
+    min-width: 12px;
+    text-align: center;
+    font-size: 12px;
+}
+
+
+.item-price {
+    text-align: right;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+
+.ticket-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+}
+
+.summary-row,
+.total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.summary-row {
+    font-size: 12px;
+    color: #777;
+}
+
+.total-row {
+    font-size: 15px;
+    letter-spacing: 1px;
+}
+
+.total-row strong:last-child {
+    font-size: 19px;
+}
+
+
+.pay-button {
+    width: 100%;
+    margin-top: 30px;
+    padding: 15px;
+
+    background: #252525;
+    border: none;
+    color: white;
+
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.payment-note {
+    text-align: center;
+    font-size: 10px;
+    color: #999;
+    margin: 10px 0 0;
+}
+
+.empty-order {
+    grid-area: 1 / 1;
+    width: 100%;
+    max-width: 470px;
+    box-sizing: border-box;
+    margin: 0 auto;
+    padding: clamp(30px, 7vw, 50px) clamp(18px, 6vw, 30px);
+
+    background: #fffefa;
+    text-align: center;
+
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+}
+
+.empty-order h2 {
+    font-family: Georgia, serif;
+    font-weight: 400;
+    font-size: 24px;
+}
+
+.empty-order p {
+    color: #777;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.empty-order a {
+    display: inline-block;
+    margin-top: 18px;
+
+    color: #252525;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-decoration: underline;
+}
+
+
+@media (max-width: 480px) {
+
+    .my-order {
+        padding: 36px 12px;
+    }
+
+    .items-heading {
+        grid-template-columns: minmax(0, 1fr) minmax(62px, 76px) minmax(52px, 64px);
+        gap: 5px;
+        font-size: 8px;
+    }
+
+    .ticket-item {
+        grid-template-columns: minmax(0, 1fr) minmax(62px, 76px) minmax(52px, 64px);
+        gap: 5px;
+    }
+
+    .quantity-controls {
+        gap: 4px;
+    }
+
+    .quantity-controls button {
+        width: 21px;
+        height: 21px;
+    }
+
+    .item-name strong {
+        font-size: 12px;
+    }
+
+    .item-price {
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 350px) {
+    .ticket-header h2 {
+        font-size: 19px;
+    }
+
+    .ticket-details {
+        gap: 10px;
+    }
+
+    .ticket-details strong {
+        font-size: 10px;
+        overflow-wrap: anywhere;
+    }
+
+    .items-heading,
+    .ticket-item {
+        grid-template-columns: minmax(0, 1fr) 62px 52px;
+        gap: 4px;
+    }
+
+    .quantity-controls {
+        gap: 3px;
+    }
+
+    .quantity-controls button {
+        width: 19px;
+        height: 21px;
+    }
+}

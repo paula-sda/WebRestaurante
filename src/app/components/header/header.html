@@ -7,12 +7,12 @@
         <a routerLink="/menu" routerLinkActive="active">Menu</a>
         <a routerLink="/reservas" routerLinkActive="active">Reservas</a>
        @if (loginModal.isLoggedIn()) {
-        <a routerLink="/pedido" routerLinkActive="active">
+        <a routerLink="/my-order" routerLinkActive="active">
             Pedido
         </a>
 
         <button
-            type="button"
+            type="button" 
             class="login-link"
             (click)="showLogoutConfirmation.set(true)"
         >

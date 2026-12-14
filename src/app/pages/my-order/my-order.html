@@ -1,0 +1,143 @@
+
+<section class="my-order">
+
+
+    @if (loginModal.isLoggedIn()) {
+
+        @if (orderService.items().length > 0) {
+
+            <div class="ticket">
+
+                <div class="ticket-header">
+                    <h2>MI PEDIDO</h2>
+                    <span>ROUGE DE MINUIT</span>
+                </div>
+
+                <div class="ticket-details">
+
+                    <div>
+                        <span>MESA</span>
+                        <strong>{{ loginModal.customer()?.tableNumber }}</strong>
+                    </div>
+
+                    <div>
+                        <span>CÓDIGO DE RESERVA</span>
+                        <strong>{{ loginModal.customer()?.reservationCode }}</strong>
+                    </div>
+
+                </div>
+
+                <div class="ticket-divider"></div>
+
+                <div class="items-heading">
+                    <span>PRODUCTO</span>
+                    <span>CANTIDAD</span>
+                    <span>IMPORTE</span>
+                </div>
+
+                <div class="ticket-items">
+
+                    @for (item of orderService.items(); track item.drink.idDrink) {
+
+                        <div class="ticket-item">
+
+                            <div class="item-name">
+                                <strong>{{ item.drink.strDrink }}</strong>
+
+                                <span>
+                                    {{ item.drink.price | number:'1.2-2' }} € / unidad
+                                </span>
+
+                                <button
+                                    class="remove-button"
+                                    type="button"
+                                    (click)="removeItem(item.drink.idDrink)">
+                                    Eliminar
+                                </button>
+                            </div>
+
+                            <div class="quantity-controls">
+
+                                <button
+                                    type="button"
+                                    aria-label="Disminuir cantidad"
+                                    [disabled]="item.quantity <= 1"
+                                    (click)="decreaseQuantity(item.drink.idDrink, item.quantity)">
+                                    −
+                                </button>
+
+                                <span class="item-quantity">
+                                    {{ item.quantity }}
+                                </span>
+
+                                <button
+                                    type="button"
+                                    aria-label="Aumentar cantidad"
+                                    [disabled]="item.quantity >= 20"
+                                    (click)="increaseQuantity(item.drink.idDrink, item.quantity)">
+                                    +
+                                </button>
+
+                            </div>
+
+                            <strong class="item-price">
+                                {{ item.drink.price * item.quantity | number:'1.2-2' }} €
+                            </strong>
+
+                        </div>
+
+                    }
+
+                </div>
+
+                <div class="ticket-divider"></div>
+
+                <div class="ticket-summary">
+
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <span>
+                            {{ orderService.totalPrice() | number:'1.2-2' }} €
+                        </span>
+                    </div>
+
+                    <div class="total-row">
+                        <strong>TOTAL</strong>
+                        <strong>
+                            {{ orderService.totalPrice() | number:'1.2-2' }} €
+                        </strong>
+                    </div>
+
+                </div>
+
+                <button class="pay-button" type="button" disabled>
+                    Pagar pedido
+                </button>
+
+                <p class="payment-note">
+                    Pago próximamente disponible
+                </p>
+
+            </div>
+
+        } @else {
+
+            <div class="empty-order">
+                <h2>Tu pedido está vacío</h2>
+                <p>Aún no has añadido ninguna bebida.</p>
+                <a routerLink="/menu">Ver carta</a>
+            </div>
+
+        }
+
+    } @else {
+
+        <div class="empty-order">
+            <h2>Accede a tu pedido</h2>
+            <p>Inicia sesión con los datos de tu reserva para consultar tu pedido.</p>
+            <a routerLink="/menu">Volver a la carta</a>
+        </div>
+
+    }
+
+</section>

@@ -49,6 +49,14 @@ quantity = signal(1);
       const id = params['id'];
       console.log('ID del drink:', id);
 
+      // Fallback drinks have local IDs and are not stored in MongoDB.
+      const localDrink = FALLBACK_DRINKS.find((drink) => drink.idDrink === id);
+      if (localDrink) {
+        this.drink.set(localDrink);
+        this.ingredients.set(localDrink.ingredients ?? []);
+        return;
+      }
+
       this.drinkService.getDrinkById(id).subscribe({
         next: (drink) => {
           this.drink.set(drink);

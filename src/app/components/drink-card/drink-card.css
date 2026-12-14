@@ -103,6 +103,26 @@
   cursor: not-allowed;
 }
 
+
+.order-feedback {
+    margin-top: 8px;
+    font-size: 12px;
+}
+
+.order-feedback.success {
+    color: #237654;
+}
+
+.order-feedback.error {
+    color: #b33a3a;
+}
+
+.order-controls button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
 @media (max-width: 600px){
   .drink-card img{
     height: 180px;
