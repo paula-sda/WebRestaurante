@@ -59,15 +59,15 @@
                         <!-- Prefijo fijo del código -->
                         <span>RDM-</span>
 
-                        <!-- El usuario solo introduce los seis caracteres -->
+                        <!-- El prefijo RDM- más estos 16 caracteres forman el código de 20 caracteres -->
                         <input
                             id="code"
                             name="reservationCodeSuffix"
                             type="text"
-                            placeholder="XXXXXX"
+                            placeholder="XXXXXXXXXXXXXXXX"
                             [ngModel]="reservationCodeSuffix"
                             (ngModelChange)="onCodeChange($event)"
-                            maxlength="6"
+                            maxlength="16"
                             autocomplete="off"
                             required>
                     </div>

@@ -69,7 +69,8 @@ export class OrderService {
                     email: access.email,
                     reservationCode: access.reservationCode,
                     tableNumber: access.tableNumber
-                }
+                },
+                withCredentials: true
             })
         );
     }
@@ -81,11 +82,11 @@ export class OrderService {
         quantity: number
     ): Promise<OrderResponse> {
         return firstValueFrom(
-            this.http.post<OrderResponse>(`${this.apiUrl}/items`, {
-                ...access,
-                drinkId,
-                quantity
-            })
+            this.http.post<OrderResponse>(
+                `${this.apiUrl}/items`,
+                { ...access, drinkId, quantity },
+                { withCredentials: true }
+            )
         );
     }
 
@@ -101,7 +102,8 @@ export class OrderService {
                 {
                     ...access,
                     quantity
-                }
+                },
+                { withCredentials: true }
             )
         );
     }
@@ -116,7 +118,8 @@ export class OrderService {
                 'DELETE',
                 `${this.apiUrl}/items/${drinkId}`,
                 {
-                    body: access
+                    body: access,
+                    withCredentials: true
                 }
             )
         );

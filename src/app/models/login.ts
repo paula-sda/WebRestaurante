@@ -10,7 +10,7 @@ export interface LoginResponse {
     customer: {
         name: string;
         email: string;
-        reservationCode: string;
+        reservationCode?: string;
         tableNumber: number;
     };
 }

@@ -15,7 +15,15 @@ export class LoginService {
 
     login(data: LoginForm): Promise<LoginResponse> {
         return firstValueFrom(
-            this.http.post<LoginResponse>(this.apiUrl, data)
+            this.http.post<LoginResponse>(
+                this.apiUrl,
+                {
+                    email: data.email,
+                    reservationCode: data.reservationCode,
+                    tableNumber: data.tableNumber
+                },
+                { withCredentials: true }
+            )
         );
     }
 }

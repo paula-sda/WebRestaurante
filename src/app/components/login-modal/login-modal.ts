@@ -28,7 +28,7 @@ export class LoginModal {
         tableNumber: 1,
     };
 
-    // El usuario solo escribe los seis caracteres del código
+    // El usuario solo escribe los 16 caracteres hexadecimales del código
     // El prefijo RDM- se añade automáticamente
     reservationCodeSuffix = '';
 
@@ -48,7 +48,7 @@ export class LoginModal {
         this.reservationCodeSuffix = value
             .toUpperCase()
             .replace(/[^A-F0-9]/g, '')
-            .slice(0, 6);
+            .slice(0, 16);
     }
 
     // Comprueba que el correo electrónico tenga un formato válido
@@ -66,14 +66,14 @@ export class LoginModal {
         return '';
     }
 
-    // Comprueba que el código tenga seis caracteres válidos
+    // Comprueba que el código tenga 16 caracteres hexadecimales válidos
     get codeError(): string {
         if (!this.reservationCodeSuffix) {
             return 'Introduce el código de reserva.';
         }
 
-        if (!/^[A-F0-9]{6}$/.test(this.reservationCodeSuffix)) {
-            return 'El código debe contener 6 caracteres hexadecimales.';
+        if (!/^[A-F0-9]{16}$/.test(this.reservationCodeSuffix)) {
+            return 'El código debe contener 16 caracteres hexadecimales.';
         }
 
         return '';
@@ -90,60 +90,56 @@ export class LoginModal {
         return '';
     }
 
-    // Envía los datos al backend para comprobar la reserva
-    
-async submitLogin(): Promise<void> {
-    this.submitted.set(true);
-    this.errorMessage.set('');
-    this.successMessage.set('');
+    // Envía el código original al backend. La comprobación con bcrypt se hace allí.
+    async submitLogin(): Promise<void> {
+        this.submitted.set(true);
+        this.errorMessage.set('');
+        this.successMessage.set('');
 
-    // Comprueba los campos antes de enviar la petición
-    if (this.emailError || this.codeError || this.tableError) {
+        if (this.emailError || this.codeError || this.tableError) {
+            this.cdr.markForCheck();
+            return;
+        }
+
+        this.isLoading.set(true);
+        this.loginForm.reservationCode = `RDM-${this.reservationCodeSuffix}`;
         this.cdr.markForCheck();
-        return;
+
+        try {
+            const response = await this.loginService.login({
+                email: this.loginForm.email,
+                reservationCode: this.loginForm.reservationCode,
+                tableNumber: Number(this.loginForm.tableNumber)
+            });
+
+            // Conserva el código introducido; algunas respuestas solo devuelven
+            // los datos de sesión y omiten reservationCode.
+            this.modalService.customer.set({
+                email: response.customer.email,
+                reservationCode: this.loginForm.reservationCode,
+                tableNumber: response.customer.tableNumber
+            });
+            this.modalService.isLoggedIn.set(true);
+
+            // Un fallo al cargar el pedido no significa que el login haya fallado.
+            try {
+                await this.orderService.loadActiveOrder();
+            } catch (error) {
+                console.error('Sesión iniciada, pero no se pudo cargar el pedido:', error);
+            }
+
+            this.successMessage.set('¡Acceso correcto! Bienvenido a tu mesa.');
+            this.close();
+            await this.router.navigate(['/menu']);
+        } catch (error) {
+            console.error('Error al iniciar sesión:', error);
+            this.errorMessage.set(
+                'No se ha encontrado una reserva confirmada para hoy con esos datos.'
+            );
+        } finally {
+            this.isLoading.set(false);
+            this.cdr.markForCheck();
+        }
     }
-
-    this.isLoading.set(true);
-    this.loginForm.reservationCode = `RDM-${this.reservationCodeSuffix}`;
-
-    // Actualiza la vista para mostrar el estado de comprobación
-    this.cdr.markForCheck();
-
-    try {
-        const response = await this.loginService.login(this.loginForm);
-        
-        // Guardar los datos del cliente para gestionar sus pedidos
-        this.modalService.customer.set({
-            email: response.customer.email,
-            reservationCode: response.customer.reservationCode,
-            tableNumber: response.customer.tableNumber
-        });
-
-        this.modalService.isLoggedIn.set(true); 
-
-        // Recuperar el pedido abierto del cliente
-        await this.orderService.loadActiveOrder();
-
-        this.successMessage.set('¡Acceso correcto! Bienvenido a tu mesa.');
-
-        console.log('Cliente identificado:', response.customer);
-        
-        this.close();
-        await this.router.navigate(['/menu']);
-
-    } catch (error) {
-        console.error('Error al iniciar sesión:', error);
-
-        this.errorMessage.set(
-            'No se ha encontrado una reserva confirmada para hoy con esos datos.'
-        );
-
-    } finally {
-        this.isLoading.set(false);
-
-        // Fuerza la actualización de la vista al terminar la petición
-        this.cdr.markForCheck();
-    }
-}
 
 }
