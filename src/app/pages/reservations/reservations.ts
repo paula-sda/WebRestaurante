@@ -4,7 +4,7 @@ import { EmailService } from '../../services/email';
 import {MatTooltipModule} from '@angular/material/tooltip';
 import {MatButtonModule} from '@angular/material/button';
 import {form, FormField,email,minLength,pattern,required} from '@angular/forms/signals';
-import type { ReservationForm } from '../../models/reservation';
+import type { ReservationDraft, ReservationForm } from '../../models/reservation';
 import { RESERVATION_HOURS, PERSON_NUMBER } from '../../data/reservation-options';
 
 
@@ -49,6 +49,13 @@ export class Reservations {
   confirmed = false;
   sent = false;
   minDate = this.fechaActual();
+  pendingDraft = signal<ReservationDraft | null>(null);
+  showDraftPrompt = signal(false);
+  confirmedReservation = signal<ReservationForm | null>(null);
+  draftSaveStatus = signal('');
+
+  private draftSaveTimer?: ReturnType<typeof setTimeout>;
+  private draftSaveInFlight: Promise<void> = Promise.resolve();
 
    constructor(){
     this.reserva.update((datos)=>({
@@ -60,6 +67,98 @@ export class Reservations {
       persons: this.route.snapshot.queryParamMap.get('personas') || '2',
 
     }));
+
+    void this.loadDraft();
+   }
+
+   private async loadDraft(): Promise<void> {
+    try {
+      const { draft } = await this.emailService.getDraft();
+      if (draft) {
+        this.pendingDraft.set(draft);
+        this.showDraftPrompt.set(true);
+      }
+    } catch (error) {
+      console.error('No se pudo recuperar el borrador de reserva:', error);
+    }
+   }
+
+   recuperarBorrador(): void {
+    const draft = this.pendingDraft();
+    if (!draft) return;
+
+    this.reserva.set({
+      date: draft.date ?? this.reserva().date,
+      hour: draft.hour ?? this.reserva().hour,
+      persons: String(draft.persons ?? this.reserva().persons),
+      name: draft.name ?? '',
+      email: draft.email ?? '',
+      phone: draft.phone ?? '',
+    });
+    this.pendingDraft.set(null);
+    this.showDraftPrompt.set(false);
+   }
+
+   async descartarBorrador(): Promise<void> {
+    this.clearDraftSaveTimer();
+    try {
+      await this.draftSaveInFlight;
+      await this.emailService.deleteDraft();
+      this.pendingDraft.set(null);
+      this.showDraftPrompt.set(false);
+      this.reserva.set(this.formularioInicial());
+      this.confirmedReservation.set(null);
+      this.confirmed = false;
+      this.error = '';
+      this.draftSaveStatus.set('');
+    } catch (error) {
+      console.error('No se pudo descartar el borrador de reserva:', error);
+      this.error = 'No se pudo descartar el borrador. Inténtalo de nuevo.';
+    }
+   }
+
+   onDraftChanged(): void {
+    // Empezar a editar el formulario significa continuar con estos datos,
+    // así que se descarta la oferta del borrador anterior y se guarda lo actual.
+    if (this.showDraftPrompt()) {
+      this.showDraftPrompt.set(false);
+      this.pendingDraft.set(null);
+    }
+    this.clearDraftSaveTimer();
+
+    const draft = { ...this.reserva() };
+    this.draftSaveStatus.set('');
+    this.draftSaveTimer = setTimeout(() => {
+      this.draftSaveStatus.set('Guardando borrador…');
+      this.draftSaveInFlight = this.draftSaveInFlight
+        .catch(() => undefined)
+        .then(() => this.emailService.saveDraft(draft))
+        .then(() => {
+          this.draftSaveStatus.set('Borrador guardado');
+        })
+        .catch((error) => {
+          console.error('No se pudo guardar el borrador de reserva:', error);
+          this.draftSaveStatus.set('No se pudo guardar el borrador.');
+        });
+    }, 500);
+   }
+
+   private clearDraftSaveTimer(): void {
+    if (this.draftSaveTimer) {
+      clearTimeout(this.draftSaveTimer);
+      this.draftSaveTimer = undefined;
+    }
+   }
+
+   private formularioInicial(): ReservationForm {
+    return {
+      date: this.route.snapshot.queryParamMap.get('fecha') || this.fechaActual(),
+      hour: this.route.snapshot.queryParamMap.get('hora') || '20:00',
+      persons: this.route.snapshot.queryParamMap.get('personas') || '2',
+      name: '',
+      email: '',
+      phone: '',
+    };
    }
 
    get fechaInvalida(): boolean{
@@ -100,11 +199,19 @@ export class Reservations {
 
     this.sent = true;
     try {
+      this.clearDraftSaveTimer();
+      await this.draftSaveInFlight;
       await this.emailService.sendReservationConfirmation(data);
       this.confirmed = true;
+      this.confirmedReservation.set(data);
+      this.pendingDraft.set(null);
+      this.showDraftPrompt.set(false);
+      this.draftSaveStatus.set('');
+      this.reserva.set(this.formularioInicial());
     } catch (error) {
       console.error('No se pudo enviar la solicitud de la reserva:', error);
       this.error = 'No se pudo enviar la solicitud de la reserva. Inténtalo de nuevo más tarde.';
+      this.onDraftChanged();
     } finally {
       this.sent = false;
     }

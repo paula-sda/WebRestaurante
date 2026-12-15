@@ -13,6 +13,11 @@ export interface ReservationForm{
     phone: string;
 }
 
+export type ReservationDraft = Omit<Partial<ReservationForm>, 'persons'> & {
+    persons?: string | number;
+    updatedAt?: string;
+};
+
 export interface ReservationEmail{
     fecha: string;
     hora: string;

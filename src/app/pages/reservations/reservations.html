@@ -4,7 +4,20 @@
     <p>Completa tus datos para preparar tu proxima visita</p>
 
     <div class="reservations-panel">
-      <form (submit)="$event.preventDefault(); confirmarReserva()">
+      @if (showDraftPrompt() && pendingDraft()) {
+        <div class="reservation-message" role="status">
+          <p>Hay un borrador de reserva guardado. ¿Quieres recuperarlo?</p>
+          <div class="draft-actions">
+            <button type="button" (click)="recuperarBorrador()">Recuperar borrador</button>
+            <button type="button" (click)="descartarBorrador()">Descartar borrador</button>
+          </div>
+        </div>
+      }
+
+      <form
+        (input)="onDraftChanged()"
+        (change)="onDraftChanged()"
+        (submit)="$event.preventDefault(); confirmarReserva()">
         <h2>Datos de la reserva</h2>
         <div class="form-grid">
           <label>
@@ -98,6 +111,9 @@
             </button>
           </span>
         }
+        @if (draftSaveStatus()) {
+          <p class="draft-save-status" role="status">{{ draftSaveStatus() }}</p>
+        }
       </form>
 
       @if (error) {
@@ -109,10 +125,10 @@
       @if (confirmed) {
         <div class="reservation-message success" role="status">
           <h2>¡Solicitud completada!</h2>
-          <p><strong>Nombre: </strong>{{ reserva().name }}</p>
-          <p><strong>Fecha: </strong>{{ reserva().date }}</p>
-          <p><strong>Hora: </strong>{{ reserva().hour }}</p>
-          <p><strong>Personas: </strong>{{ reserva().persons }}</p>
+          <p><strong>Nombre: </strong>{{ confirmedReservation()?.name }}</p>
+          <p><strong>Fecha: </strong>{{ confirmedReservation()?.date }}</p>
+          <p><strong>Hora: </strong>{{ confirmedReservation()?.hour }}</p>
+          <p><strong>Personas: </strong>{{ confirmedReservation()?.persons }}</p>
         </div>
       }
     </div>
